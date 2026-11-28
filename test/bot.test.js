@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMemoryStore } from '../lib/store.js';
-import { processWebhook, runFollowups } from '../lib/bot.js';
+import { processWebhook, runFollowups, isDeleteRequest } from '../lib/bot.js';
 
 const base = {
   messages: ['ok'], send_product_image: false, next_stage: 'info', phone: null, address: null,
@@ -96,6 +96,35 @@ test('ажилтан гараар бичвэл бот түр зогсоно', as
   }, deps);
   await processWebhook(msg('u', 'za', 'e2'), deps);
   assert.equal(sent.length, 1);
+});
+
+test('"Мэдээлэл устга" гэвэл яриа, захиалга, сануулгыг устгана', async () => {
+  const { deps, sent, alerts } = setup([
+    { messages: ['Хаяг?'], next_stage: 'address', phone: '99112233' },
+    { messages: ['Зөв үү?'], next_stage: 'confirm', address: 'БГД 5-р хороо 1-р байр 2 тоот' },
+    { messages: ['Баярлалаа'], next_stage: 'done', order_confirmed: true },
+    { messages: ['Үнэ 130,000₮'], next_stage: 'close' },
+  ]);
+  await processWebhook(msg('u', '99112233', 'd1'), deps);
+  await processWebhook(msg('u', 'БГД 5-р хороо 1-р байр 2 тоот', 'd2'), deps);
+  await processWebhook(msg('u', 'tiim', 'd3'), deps);
+  await processWebhook(msg('u', 'une?', 'd4'), deps);
+  assert.equal(deps.store._orders.length, 1);
+  assert.equal(deps.store._followups.has('u'), true);
+
+  await processWebhook(msg('u', 'medeelel mini ustga', 'd5'), deps);
+  assert.equal(await deps.store.getState('u'), null);
+  assert.equal(deps.store._orders.length, 0);
+  assert.equal(deps.store._followups.has('u'), false);
+  assert.match(sent.at(-1).text, /устгалаа/);
+  assert.match(alerts.at(-1), /#1/);
+});
+
+test('устгах хүсэлт таних', () => {
+  assert.equal(isDeleteRequest('Мэдээлэл устга'), true);
+  assert.equal(isDeleteRequest('мэдээллийг минь устгана уу'), true);
+  assert.equal(isDeleteRequest('Delete my data please'), true);
+  assert.equal(isDeleteRequest('үнэ хэд вэ'), false);
 });
 
 test('AI алдаа гарвал хэрэглэгчид утасны дугаар өгч, Telegram-д мэдэгдэнэ', async () => {

@@ -62,7 +62,14 @@ Meta App → Messenger → Webhooks:
 
 Апп "Development" горимд байхад зөвхөн апп-ын админ, тестерүүдэд хариулна. Олон нийтэд ажиллуулахын тулд App Review-ээр **pages_messaging** эрхийг баталгаажуулж, Live горимд шилжүүлнэ.
 
-### 5. "Эхлэх" товч (заавал биш)
+### 5. Нууцлалын бодлого (App Review-д заавал)
+Meta App → App settings → Basic хэсэгт:
+- **Privacy Policy URL**: `https://huudiintogloom.vercel.app/privacy`
+- **User data deletion** → "Data deletion instructions URL": `https://huudiintogloom.vercel.app/data-deletion`
+
+Хуудаснууд `public/` хавтсанд байгаа. Хэрэглэгч Messenger-ээр "Мэдээлэл устга" гэж бичвэл бот түүний яриа, утас, хаяг, захиалгын бүртгэлийг шууд устгаж, Telegram руу мэдэгдэнэ. Захиалгын мэдээлэл 1 жилийн дараа, ярианы түүх 90 хоногийн дараа автоматаар устна.
+
+### 6. "Эхлэх" товч (заавал биш)
 ```powershell
 npm run setup:messenger
 ```
